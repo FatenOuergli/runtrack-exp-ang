@@ -1,8 +1,24 @@
 // server/src/server.js
-require('dotenv').config();
-const app = require('./app');
+//this file starts express and tests the database connection
 
-const port = process.env.PORT || 3000;
-app.listen(port, () => {
-  console.log(`RunTrack API running on http://localhost:${port}`);
-});
+require('dotenv').config();
+
+const app = require('./app');
+const { testConnection } = require('./config/db');
+
+const PORT = process.env.PORT || 3000;
+
+async function startServer() {
+    const connected = await testConnection();
+
+    if (!connected) {
+        console.error('Server startup aborted: database unavailable.');
+        process.exit(1);
+    }
+
+    app.listen(PORT, () => {
+        console.log(`RunTrack API running at http://localhost:${PORT}`);
+    });
+}
+
+startServer();
