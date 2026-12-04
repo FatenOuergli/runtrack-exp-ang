@@ -1,0 +1,167 @@
+<div class="login-page">
+  <div class="login-decoration decoration-one"></div>
+  <div class="login-decoration decoration-two"></div>
+
+  <main class="login-container">
+
+    <section class="brand-section">
+      <div class="brand-icon">R</div>
+      <span class="brand-name">RunTrack</span>
+    </section>
+
+    <section class="login-card">
+
+      <div class="card-heading">
+        <span class="eyebrow">START YOUR JOURNEY</span>
+        <h1>Make every kilometer count.</h1>
+        <p>Create your account and start understanding your progress.</p>
+      </div>
+
+      @if (errorMessage()) {
+        <div class="error-message" role="alert">
+          {{ errorMessage() }}
+        </div>
+      }
+
+      <form [formGroup]="registerForm" (ngSubmit)="submit()">
+
+        <div class="form-field">
+          <label for="full_name">Full name</label>
+
+          <input
+            id="full_name"
+            type="text"
+            formControlName="full_name"
+            placeholder="Your full name"
+            autocomplete="name"
+            [class.invalid]="registerForm.controls.full_name.invalid && registerForm.controls.full_name.touched"
+          />
+
+          @if (registerForm.controls.full_name.touched &&
+               registerForm.controls.full_name.hasError('required')) {
+            <span class="field-error">Full name is required.</span>
+          }
+
+          @if (registerForm.controls.full_name.touched &&
+               registerForm.controls.full_name.hasError('minlength')) {
+            <span class="field-error">Name must contain at least 2 characters.</span>
+          }
+        </div>
+
+        <div class="form-field">
+          <label for="email">Email address</label>
+
+          <input
+            id="email"
+            type="email"
+            formControlName="email"
+            placeholder="you@example.com"
+            autocomplete="email"
+            [class.invalid]="registerForm.controls.email.invalid && registerForm.controls.email.touched"
+          />
+
+          @if (registerForm.controls.email.touched &&
+               registerForm.controls.email.hasError('required')) {
+            <span class="field-error">Email is required.</span>
+          }
+
+          @if (registerForm.controls.email.touched &&
+               registerForm.controls.email.hasError('email')) {
+            <span class="field-error">Enter a valid email address.</span>
+          }
+        </div>
+
+        <div class="form-field">
+          <label for="password">Password</label>
+
+          <div class="password-wrapper">
+            <input
+              id="password"
+              [type]="showPassword() ? 'text' : 'password'"
+              formControlName="password"
+              placeholder="Create a password"
+              autocomplete="new-password"
+              [class.invalid]="registerForm.controls.password.invalid && registerForm.controls.password.touched"
+            />
+
+            <button
+              type="button"
+              class="password-toggle"
+              (click)="togglePasswordVisibility()"
+            >
+              {{ showPassword() ? 'Hide' : 'Show' }}
+            </button>
+          </div>
+
+          @if (registerForm.controls.password.touched &&
+               registerForm.controls.password.hasError('required')) {
+            <span class="field-error">Password is required.</span>
+          }
+
+          @if (registerForm.controls.password.touched &&
+               registerForm.controls.password.hasError('minlength')) {
+            <span class="field-error">Password must contain at least 6 characters.</span>
+          }
+        </div>
+
+        <div class="form-field">
+          <label for="confirmPassword">Confirm password</label>
+
+          <div class="password-wrapper">
+            <input
+              id="confirmPassword"
+              [type]="showConfirmPassword() ? 'text' : 'password'"
+              formControlName="confirmPassword"
+              placeholder="Confirm your password"
+              autocomplete="new-password"
+              [class.invalid]="registerForm.controls.confirmPassword.touched && (registerForm.controls.confirmPassword.invalid || registerForm.hasError('passwordMismatch'))"
+            />
+
+            <button
+              type="button"
+              class="password-toggle"
+              (click)="toggleConfirmPasswordVisibility()"
+            >
+              {{ showConfirmPassword() ? 'Hide' : 'Show' }}
+            </button>
+          </div>
+
+          @if (registerForm.controls.confirmPassword.touched &&
+               registerForm.controls.confirmPassword.hasError('required')) {
+            <span class="field-error">Please confirm your password.</span>
+          }
+
+          @if (registerForm.controls.confirmPassword.touched &&
+               registerForm.hasError('passwordMismatch')) {
+            <span class="field-error">Passwords do not match.</span>
+          }
+        </div>
+
+        <button
+          type="submit"
+          class="submit-button"
+          [disabled]="isLoading()"
+        >
+          @if (isLoading()) {
+            <span class="spinner"></span>
+            Creating account...
+          } @else {
+            Create account <span class="button-arrow">→</span>
+          }
+        </button>
+
+      </form>
+
+      <div class="card-footer">
+        <span>Already have an account?</span>
+        <a routerLink="/login">Sign in</a>
+      </div>
+
+    </section>
+
+    <footer class="page-footer">
+      YOUR RUNNING JOURNEY, MEASURED.
+    </footer>
+
+  </main>
+</div>

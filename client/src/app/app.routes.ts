@@ -4,6 +4,7 @@ import { Routes } from '@angular/router';
 import { Login } from './features/auth/login/login';
 import { authGuard } from './core/guards/auth.guard';
 import { guestGuard } from './core/guards/guest.guard';
+import { Register } from './features/auth/register/register';
 
 export const routes: Routes = [
   {
@@ -19,12 +20,8 @@ export const routes: Routes = [
         .then(m => m.Dashboard)
   },
   {
-    path: '',
-    redirectTo: 'login',
-    pathMatch: 'full'
-  },
-  {
-    path: '**',
-    redirectTo: 'login'
-  }
+  path: 'register',
+  component: Register,
+  canActivate: [guestGuard]
+},
 ];
