@@ -1,37 +1,45 @@
 
 const sessionService = require('../services/session.service');
-
+const achievementService = require('../services/achievement.service');
 // POST /api/sessions
 async function createSession(req, res) {
     try {
+        // 1. Create and save the running session.
         const session = await sessionService.createSession(
             req.user.id,
             req.body
         );
 
-        return res.status(201).json({
-            success: true,
+        // 2. Evaluate achievements after successful session creation.
+        let achievementResult = {
+            newly_unlocked: []
+        };
+
+        try {
+            achievementResult =
+                await achievementService.evaluateAchievements(req.user.id);
+        } catch (achievementError) {
+            // Achievement failure must not invalidate a saved running session.
+            console.error(
+                'Automatic achievement evaluation failed:',
+                achievementError.message
+            );
+        }
+
+        // 3. Return the session and any newly unlocked achievements.
+        res.status(201).json({
             message: 'Running session created successfully.',
-            data: { session }
+            data: {
+                session,
+                newly_unlocked: achievementResult.newly_unlocked
+            }
         });
+
     } catch (error) {
         console.error('Create session error:', error.message);
 
-        const isValidationError = [
-            'Date, distance, duration and run type are required.',
-            'Date must use YYYY-MM-DD format.',
-            'Invalid running session date.',
-            'Distance must be greater than 0 and at most 9999.99 km.',
-            'Duration must be a positive number of seconds.',
-            'Invalid running session type.',
-            'Notes must be text.'
-        ].includes(error.message);
-
-        return res.status(isValidationError ? 400 : 500).json({
-            success: false,
-            message: isValidationError
-                ? error.message
-                : 'Unable to create running session.'
+        res.status(400).json({
+            message: error.message
         });
     }
 }
