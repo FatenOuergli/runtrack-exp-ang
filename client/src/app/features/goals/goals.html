@@ -1,0 +1,150 @@
+
+<div class="goals-page">
+
+  <header class="page-header">
+    <div>
+      <span class="eyebrow">YOUR RUNNING JOURNEY</span>
+      <h1>Running Goals</h1>
+      <p>Set targets, track your progress, and keep moving forward.</p>
+    </div>
+
+    <button class="create-goal-btn" disabled title="Coming in the next step">
+      <span>+</span> Create goal
+    </button>
+  </header>
+
+  <div class="goals-summary">
+    <div class="summary-card">
+      <span class="summary-label">Total goals</span>
+      <strong>{{ goals().length }}</strong>
+      <span class="summary-description">Your running targets</span>
+    </div>
+
+    <div class="summary-card">
+      <span class="summary-label">Active goals</span>
+      <strong>
+        {{ goals().filter(g => g.status === 'active').length }}
+      </strong>
+      <span class="summary-description">Currently in progress</span>
+    </div>
+
+    <div class="summary-card">
+      <span class="summary-label">Completed goals</span>
+      <strong>
+        {{ goals().filter(g => g.status === 'completed').length }}
+      </strong>
+      <span class="summary-description">Targets achieved</span>
+    </div>
+  </div>
+
+  @if (isLoading()) {
+    <div class="state-container">
+      <div class="loader"></div>
+      <p>Loading your goals...</p>
+    </div>
+  }
+
+  @else if (errorMessage()) {
+    <div class="state-container error-state">
+      <h3>Something went wrong</h3>
+      <p>{{ errorMessage() }}</p>
+      <button class="retry-btn" (click)="loadGoals()">Try again</button>
+    </div>
+  }
+
+  @else if (goals().length === 0) {
+    <div class="empty-state">
+      <div class="empty-icon">◎</div>
+      <h2>No goals yet</h2>
+      <p>
+        Every great running journey starts with a target.
+        Create your first goal and start tracking your progress.
+      </p>
+      <button class="create-goal-btn" disabled>
+        + Create your first goal
+      </button>
+    </div>
+  }
+
+  @else {
+    <section class="goals-section">
+      <div class="section-heading">
+        <div>
+          <h2>Your goals</h2>
+          <p>Monitor your distance targets and progress.</p>
+        </div>
+        <span class="goal-count">{{ goals().length }} goals</span>
+      </div>
+
+      <div class="goals-grid">
+        @for (goal of goals(); track goal.id) {
+          <article class="goal-card">
+
+            <div class="goal-card-header">
+              <div>
+                <span class="period-label">
+                  {{ getPeriodLabel(goal.period_type) }}
+                </span>
+                <h3>{{ goal.title }}</h3>
+              </div>
+
+              <span
+                class="status-badge"
+                [ngClass]="getProgressColor(goal.status)">
+                {{ getStatusLabel(goal.status) }}
+              </span>
+            </div>
+
+            <div class="progress-information">
+              <div class="distance-progress">
+                <strong>{{ goal.current_distance_km | number:'1.1-1' }}</strong>
+                <span> / {{ goal.target_distance_km | number:'1.1-1' }} km</span>
+              </div>
+
+              <strong class="percentage">
+                {{ goal.progress_percentage }}%
+              </strong>
+            </div>
+
+            <div
+              class="progress-track"
+              role="progressbar"
+              [attr.aria-valuenow]="goal.progress_percentage"
+              aria-valuemin="0"
+              aria-valuemax="100"
+              [attr.aria-label]="goal.title + ' progress'">
+
+              <div
+                class="progress-fill"
+                [ngClass]="getProgressColor(goal.status)"
+                [style.width.%]="goal.progress_percentage">
+              </div>
+            </div>
+
+            <div class="goal-dates">
+              <div>
+                <span>START DATE</span>
+                <strong>{{ goal.start_date | date:'mediumDate' }}</strong>
+              </div>
+
+              <div>
+                <span>END DATE</span>
+                <strong>{{ goal.end_date | date:'mediumDate' }}</strong>
+              </div>
+            </div>
+
+            <div class="goal-footer">
+              <span>
+                {{ (goal.target_distance_km - goal.current_distance_km) > 0
+                  ? (goal.target_distance_km - goal.current_distance_km | number:'1.1-1') + ' km remaining'
+                  : 'Target reached' }}
+              </span>
+            </div>
+
+          </article>
+        }
+      </div>
+    </section>
+  }
+
+</div>

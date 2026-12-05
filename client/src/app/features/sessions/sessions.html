@@ -1,0 +1,310 @@
+
+<div class="sessions-page">
+
+  <!-- PAGE HEADER -->
+  <header class="page-header">
+    <div>
+      <span class="eyebrow">YOUR TRAINING HISTORY</span>
+      <h1>Running Sessions</h1>
+      <p>Every run tells a story. Keep track of your progress.</p>
+    </div>
+
+    <button class="primary-button" (click)="openAddForm()">
+      <span>+</span> Add session
+    </button>
+  </header>
+
+  <!-- NOTIFICATIONS -->
+  @if (successMessage()) {
+    <div class="success-message">
+      {{ successMessage() }}
+    </div>
+  }
+
+  @if (errorMessage() && !isFormOpen()) {
+    <div class="error-message">
+      {{ errorMessage() }}
+      <button (click)="loadSessions()">Retry</button>
+    </div>
+  }
+
+  <!-- SUMMARY -->
+  @if (!isLoading()) {
+    <section class="summary-grid">
+
+      <article class="summary-card">
+        <span class="summary-label">TOTAL SESSIONS</span>
+        <strong>{{ sessions().length }}</strong>
+        <span class="summary-description">Recorded workouts</span>
+      </article>
+
+      <article class="summary-card">
+        <span class="summary-label">TOTAL DISTANCE</span>
+        <strong>
+  {{ totalDistanceKm | number:'1.1-2' }}
+  <small>km</small>
+</strong>
+        <span class="summary-description">Distance accumulated</span>
+      </article>
+
+      <article class="summary-card">
+        <span class="summary-label">TOTAL DURATION</span>
+        <strong>
+  {{ totalDurationHours | number:'1.1-1' }}
+  <small>hrs</small>
+</strong>
+        <span class="summary-description">Time spent running</span>
+      </article>
+
+    </section>
+  }
+
+  <!-- LOADING -->
+  @if (isLoading()) {
+    <div class="loading-state">
+      <div class="spinner"></div>
+      <p>Loading your running history...</p>
+    </div>
+  }
+
+  <!-- EMPTY STATE -->
+  @if (!isLoading() && !errorMessage() && sessions().length === 0) {
+    <section class="empty-state">
+      <div class="empty-icon">↗</div>
+      <span class="eyebrow">A NEW CHAPTER</span>
+      <h2>Your running journey starts here.</h2>
+      <p>
+        You haven't recorded any sessions yet.
+        Add your first run and start building your history.
+      </p>
+      <button class="primary-button" (click)="openAddForm()">
+        + Record your first run
+      </button>
+    </section>
+  }
+
+  <!-- SESSION HISTORY -->
+  @if (!isLoading() && sessions().length > 0) {
+    <section class="history-section">
+
+      <div class="section-heading">
+        <div>
+          <span class="eyebrow">YOUR ACTIVITY</span>
+          <h2>Session history</h2>
+        </div>
+
+        <span class="session-count">
+          {{ sessions().length }} sessions
+        </span>
+      </div>
+
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>DATE</th>
+              <th>WORKOUT TYPE</th>
+              <th>DISTANCE</th>
+              <th>DURATION</th>
+              <th>AVG. PACE</th>
+              <th>ACTIONS</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            @for (session of sessions(); track session.id) {
+              <tr>
+                <td class="date-cell">
+                  {{ session.run_date | date:'MMM d, y' }}
+                </td>
+
+                <td>
+                  <span class="workout-badge"
+                        [class.easy]="session.run_type === 'easy'"
+                        [class.recovery]="session.run_type === 'recovery'"
+                        [class.long]="session.run_type === 'long_run'"
+                        [class.interval]="session.run_type === 'interval_training'">
+                    {{ getRunTypeLabel(session.run_type) }}
+                  </span>
+                </td>
+
+                <td class="distance-cell">
+                  {{ session.distance_km | number:'1.1-2' }} km
+                </td>
+
+                <td>{{ formatDuration(session.duration_seconds) }}</td>
+
+                <td>{{ formatPace(session.avg_pace_sec_per_km) }} /km</td>
+
+                <td>
+                  <div class="action-buttons">
+                    <button
+                      class="icon-button edit-button"
+                      title="Edit session"
+                      (click)="openEditForm(session)">
+                      ✎
+                    </button>
+
+                    <button
+                      class="icon-button delete-button"
+                      title="Delete session"
+                      (click)="deleteSession(session)">
+                      ×
+                    </button>
+                  </div>
+                </td>
+              </tr>
+
+              @if (session.notes) {
+                <tr class="notes-row">
+                  <td colspan="6">
+                    <span>NOTE</span> {{ session.notes }}
+                  </td>
+                </tr>
+              }
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+  }
+
+  <!-- ADD / EDIT MODAL -->
+  @if (isFormOpen()) {
+    <div class="modal-overlay" (click)="closeForm()">
+
+      <section
+        class="session-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="session-modal-title"
+        (click)="$event.stopPropagation()">
+
+        <div class="modal-header">
+          <div>
+            <span class="eyebrow">
+              {{ editingSessionId() ? 'UPDATE ACTIVITY' : 'NEW ACTIVITY' }}
+            </span>
+
+            <h2 id="session-modal-title">
+              {{ editingSessionId() ? 'Edit session' : 'Record a run' }}
+            </h2>
+          </div>
+
+          <button
+            class="modal-close"
+            (click)="closeForm()"
+            [disabled]="isSaving()">
+            ×
+          </button>
+        </div>
+
+        @if (errorMessage()) {
+          <div class="error-message">{{ errorMessage() }}</div>
+        }
+
+        <form [formGroup]="sessionForm" (ngSubmit)="saveSession()">
+
+          <div class="form-group">
+            <label for="run_date">Running date</label>
+            <input
+              id="run_date"
+              type="date"
+              formControlName="run_date">
+            @if (sessionForm.controls.run_date.touched &&
+                 sessionForm.controls.run_date.invalid) {
+              <small class="field-error">Please select a date.</small>
+            }
+          </div>
+
+          <div class="form-group">
+            <label for="distance_km">Distance (km)</label>
+            <input
+              id="distance_km"
+              type="number"
+              step="0.01"
+              min="0.01"
+              placeholder="e.g. 5.5"
+              formControlName="distance_km">
+
+            @if (sessionForm.controls.distance_km.touched &&
+                 sessionForm.controls.distance_km.invalid) {
+              <small class="field-error">
+                Enter a distance greater than zero.
+              </small>
+            }
+          </div>
+
+          <div class="form-group">
+            <label>Duration</label>
+
+            <div class="duration-inputs">
+              <div>
+                <input
+                  type="number"
+                  min="0"
+                  max="99"
+                  placeholder="Hours"
+                  formControlName="duration_hours">
+                <span>Hours</span>
+              </div>
+
+              <div>
+                <input
+                  type="number"
+                  min="0"
+                  max="59"
+                  placeholder="Minutes"
+                  formControlName="duration_minutes">
+                <span>Minutes</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="run_type">Workout type</label>
+            <select id="run_type" formControlName="run_type">
+              @for (type of runTypes; track type.value) {
+                <option [value]="type.value">{{ type.label }}</option>
+              }
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="notes">Notes <span>(optional)</span></label>
+            <textarea
+              id="notes"
+              rows="3"
+              maxlength="1000"
+              placeholder="How did your run feel?"
+              formControlName="notes">
+            </textarea>
+          </div>
+
+          <div class="modal-actions">
+            <button
+              type="button"
+              class="secondary-button"
+              (click)="closeForm()"
+              [disabled]="isSaving()">
+              Cancel
+            </button>
+
+            <button
+              type="submit"
+              class="primary-button"
+              [disabled]="isSaving()">
+              {{ isSaving()
+                ? 'Saving...'
+                : editingSessionId()
+                  ? 'Save changes'
+                  : 'Save session' }}
+            </button>
+          </div>
+
+        </form>
+      </section>
+    </div>
+  }
+
+</div>

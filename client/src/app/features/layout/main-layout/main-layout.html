@@ -1,0 +1,92 @@
+<div class="app-layout">
+
+  <aside class="sidebar">
+    <div class="brand">
+      <span class="brand-mark">R</span>
+      <span>RunTrack</span>
+    </div>
+
+    <div class="nav-section">
+      <p class="nav-label">WORKSPACE</p>
+
+      <a routerLink="/dashboard"
+         routerLinkActive="active"
+         [routerLinkActiveOptions]="{ exact: true }"
+         class="nav-link">
+        <span class="nav-icon">⌂</span>
+        <span>Overview</span>
+      </a>
+
+      <a routerLink="/sessions"
+         routerLinkActive="active"
+         class="nav-link">
+        <span class="nav-icon">↗</span>
+        <span>Running Sessions</span>
+      </a>
+
+      <a routerLink="/analytics"
+         routerLinkActive="active"
+         class="nav-link">
+        <span class="nav-icon">▥</span>
+        <span>Analytics</span>
+      </a>
+
+      <p class="nav-label secondary-label">PERFORMANCE</p>
+
+      <a class="nav-link disabled-link" aria-disabled="true">
+        <span class="nav-icon">◎</span>
+        <span>Goals</span>
+        <span class="soon-label">Soon</span>
+      </a>
+
+      <a class="nav-link disabled-link" aria-disabled="true">
+        <span class="nav-icon">✧</span>
+        <span>Achievements</span>
+        <span class="soon-label">Soon</span>
+      </a>
+
+      <a class="nav-link disabled-link" aria-disabled="true">
+        <span class="nav-icon">◈</span>
+        <span>AI Coach</span>
+        <span class="soon-label">Soon</span>
+      </a>
+    </div>
+
+    <div class="sidebar-bottom">
+      <div class="user-info" *ngIf="currentUser$ | async as user">
+        <div class="avatar">
+          {{ user.full_name.charAt(0) || 'R' }}
+        </div>
+
+        <div class="user-details">
+          <strong>{{ user.full_name }}</strong>
+          <span>{{ user.email }}</span>
+        </div>
+      </div>
+
+      <button class="logout-button" (click)="logout()">
+        <span>↪</span>
+        Sign out
+      </button>
+    </div>
+  </aside>
+
+  <main class="main-area">
+    <header class="topbar">
+      <div>
+        <span class="topbar-label">YOUR RUNNING SPACE</span>
+        <h2>RunTrack</h2>
+      </div>
+
+      <div class="topbar-status">
+        <span class="status-dot"></span>
+        Personal workspace
+      </div>
+    </header>
+
+    <section class="page-content">
+      <router-outlet></router-outlet>
+    </section>
+  </main>
+
+</div>

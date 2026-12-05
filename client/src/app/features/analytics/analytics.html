@@ -1,0 +1,87 @@
+<div class="analytics-page">
+
+  <header class="page-header">
+    <div>
+      <span class="eyebrow">PERFORMANCE CENTER</span>
+      <h1>Your Analytics</h1>
+      <p>Understand your running habits and track your progress over time.</p>
+    </div>
+
+    <div class="year-badge">
+      {{ selectedYear }}
+    </div>
+  </header>
+
+  @if (isLoading()) {
+    <div class="loading-state">
+      <div class="loading-spinner"></div>
+      <p>Analyzing your running data...</p>
+    </div>
+  }
+
+  @if (errorMessage()) {
+    <div class="error-state">
+      <h3>Analytics unavailable</h3>
+      <p>{{ errorMessage() }}</p>
+      <p>Check your connection and try refreshing the page.</p>
+    </div>
+  }
+
+  @if (!isLoading() && !errorMessage()) {
+
+    <section class="chart-grid">
+
+      <article class="chart-card monthly-card">
+        <div class="chart-heading">
+          <div>
+            <span class="chart-label">MONTHLY PERFORMANCE</span>
+            <h2>Distance covered</h2>
+            <p>Your monthly running distance in {{ selectedYear }}.</p>
+          </div>
+          <span class="chart-symbol">↗</span>
+        </div>
+
+        <div class="chart-container">
+          <canvas #monthlyChart></canvas>
+        </div>
+      </article>
+
+      <article class="chart-card workout-card">
+        <div class="chart-heading">
+          <div>
+            <span class="chart-label">TRAINING HABITS</span>
+            <h2>Workout distribution</h2>
+            <p>How your sessions are distributed.</p>
+          </div>
+          <span class="chart-symbol">◉</span>
+        </div>
+
+        <div class="chart-container doughnut-container">
+          <canvas #workoutChart></canvas>
+        </div>
+      </article>
+
+      <article class="chart-card yearly-card">
+        <div class="chart-heading">
+          <div>
+            <span class="chart-label">LONG-TERM PROGRESS</span>
+            <h2>Yearly distance</h2>
+            <p>Compare your total distance across recorded years.</p>
+          </div>
+          <span class="chart-symbol">⌁</span>
+        </div>
+
+        <div class="chart-container">
+          <canvas #yearlyChart></canvas>
+        </div>
+      </article>
+
+    </section>
+  }
+
+  <footer class="analytics-footer">
+    <span>RUNTRACK ANALYTICS</span>
+    <span>Your progress, backed by your actual running data.</span>
+  </footer>
+
+</div>
