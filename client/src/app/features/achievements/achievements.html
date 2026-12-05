@@ -1,0 +1,203 @@
+<div class="achievements-page">
+
+  <header class="page-header">
+    <div>
+      <p class="eyebrow">YOUR RUNNING JOURNEY</p>
+      <h1>Achievements</h1>
+      <p class="page-description">
+        Every run counts. Track your milestones and celebrate your progress.
+      </p>
+    </div>
+
+    <button
+      class="evaluate-button"
+      type="button"
+      (click)="evaluateAchievements()"
+      [disabled]="isEvaluating() || isLoading()"
+    >
+      @if (isEvaluating()) {
+        <span class="spinner"></span>
+        Checking...
+      } @else {
+        <span>↻</span>
+        Evaluate achievements
+      }
+    </button>
+  </header>
+
+  @if (errorMessage()) {
+    <div class="message error-message">
+      {{ errorMessage() }}
+    </div>
+  }
+
+  @if (successMessage()) {
+    <div class="message success-message">
+      <span>✓</span>
+      {{ successMessage() }}
+    </div>
+  }
+
+  @if (newlyUnlocked().length > 0) {
+    <section class="new-unlocks">
+      <div class="new-unlocks-heading">
+        <span class="celebration-icon">🎉</span>
+        <div>
+          <h2>New milestones unlocked!</h2>
+          <p>Your latest achievements have been added to your collection.</p>
+        </div>
+      </div>
+
+      <div class="new-unlocks-list">
+        @for (badge of newlyUnlocked(); track badge.id) {
+          <div class="new-unlock-item">
+            <span class="unlock-icon">{{ iconFor(badge.criteria_type) }}</span>
+            <div>
+              <strong>{{ badge.name }}</strong>
+              <p>{{ badge.description }}</p>
+            </div>
+          </div>
+        }
+      </div>
+    </section>
+  }
+
+  @if (isLoading()) {
+    <div class="loading-state">
+      <div class="spinner dark-spinner"></div>
+      <p>Loading your achievements...</p>
+    </div>
+  } @else {
+
+    <section class="stats-grid">
+
+      <article class="stat-card">
+        <div class="stat-icon">🏅</div>
+        <div>
+          <span class="stat-label">Unlocked badges</span>
+          <strong>{{ unlockedAchievements.length }} / {{ achievements().length }}</strong>
+        </div>
+      </article>
+
+      <article class="stat-card">
+        <div class="stat-icon">🏃</div>
+        <div>
+          <span class="stat-label">Total runs</span>
+          <strong>{{ stats().total_sessions }}</strong>
+        </div>
+      </article>
+
+      <article class="stat-card">
+        <div class="stat-icon">📍</div>
+        <div>
+          <span class="stat-label">Total distance</span>
+          <strong>{{ stats().total_distance_km | number:'1.1-1' }} km</strong>
+        </div>
+      </article>
+
+      <article class="stat-card">
+        <div class="stat-icon">🔥</div>
+        <div>
+          <span class="stat-label">Active months streak</span>
+          <strong>{{ stats().consecutive_active_months }}</strong>
+        </div>
+      </article>
+
+    </section>
+
+    <section class="achievement-section">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">YOUR COLLECTION</p>
+          <h2>Unlocked achievements</h2>
+        </div>
+        <span class="section-count">{{ unlockedAchievements.length }} earned</span>
+      </div>
+
+      @if (unlockedAchievements.length === 0) {
+        <div class="empty-state">
+          <div class="empty-icon">🏅</div>
+          <h3>Your first achievement is waiting</h3>
+          <p>Complete running sessions and evaluate your achievements to unlock badges.</p>
+        </div>
+      } @else {
+        <div class="achievement-grid">
+          @for (achievement of unlockedAchievements; track achievement.id) {
+            <article class="achievement-card unlocked-card">
+              <div class="badge-icon unlocked-icon">
+                {{ iconFor(achievement.criteria_type) }}
+              </div>
+
+              <div class="badge-content">
+                <div class="badge-title-row">
+                  <h3>{{ achievement.name }}</h3>
+                  <span class="unlocked-label">UNLOCKED</span>
+                </div>
+
+                <p>{{ achievement.description }}</p>
+
+                <div class="badge-footer">
+                  <span>✓ Achievement earned</span>
+
+                  @if (achievement.unlocked_at) {
+                    <span>{{ achievement.unlocked_at | date:'mediumDate' }}</span>
+                  }
+                </div>
+              </div>
+            </article>
+          }
+        </div>
+      }
+    </section>
+
+    <section class="achievement-section locked-section">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">KEEP PUSHING</p>
+          <h2>Next milestones</h2>
+        </div>
+        <span class="section-count">{{ lockedAchievements.length }} remaining</span>
+      </div>
+
+      @if (lockedAchievements.length === 0) {
+        <div class="empty-state">
+          <div class="empty-icon">🏆</div>
+          <h3>You've unlocked everything!</h3>
+          <p>Congratulations. You've collected every available achievement.</p>
+        </div>
+      } @else {
+        <div class="achievement-grid">
+          @for (achievement of lockedAchievements; track achievement.id) {
+            <article class="achievement-card locked-card">
+              <div class="badge-icon locked-icon">
+                {{ iconFor(achievement.criteria_type) }}
+              </div>
+
+              <div class="badge-content">
+                <div class="badge-title-row">
+                  <h3>{{ achievement.name }}</h3>
+                  <span class="locked-label">LOCKED</span>
+                </div>
+
+                <p>{{ achievement.description }}</p>
+
+                <div class="progress-information">
+                  <span>{{ progressText(achievement) }}</span>
+                  <strong>{{ progressFor(achievement) | number:'1.0-0' }}%</strong>
+                </div>
+
+                <div class="progress-track">
+                  <div
+                    class="progress-fill"
+                    [style.width.%]="progressFor(achievement)"
+                  ></div>
+                </div>
+              </div>
+            </article>
+          }
+        </div>
+      }
+    </section>
+  }
+
+</div>

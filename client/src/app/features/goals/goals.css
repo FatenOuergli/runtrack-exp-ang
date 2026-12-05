@@ -482,3 +482,48 @@
     gap: 0;
   }
 }
+
+.goal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 18px;
+  padding-top: 15px;
+  border-top: 1px solid #2a382d;
+}
+
+.edit-goal-btn,
+.delete-goal-btn {
+  border: 1px solid #354438;
+  border-radius: 7px;
+  padding: 9px 14px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.edit-goal-btn {
+  background: #29352c;
+  color: #dce8dd;
+}
+
+.edit-goal-btn:hover {
+  border-color: #a6d96a;
+  color: #a6d96a;
+}
+
+.delete-goal-btn {
+  background: transparent;
+  color: #e68e85;
+  border-color: #65403d;
+}
+
+.delete-goal-btn:hover {
+  background: #402b2a;
+}
+
+.delete-goal-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

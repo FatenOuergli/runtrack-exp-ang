@@ -140,7 +140,23 @@
                   : 'Target reached' }}
               </span>
             </div>
+              <div class="goal-actions">
+  <button
+    type="button"
+    class="edit-goal-btn"
+    (click)="openEditModal(goal)">
+    Edit goal
+  </button>
 
+  <button
+    type="button"
+    class="delete-goal-btn"
+    (click)="deleteGoal(goal)"
+    [disabled]="isDeleting() === goal.id">
+
+    {{ isDeleting() === goal.id ? 'Deleting...' : 'Delete' }}
+  </button>
+</div>
           </article>
         }
       </div>
@@ -156,7 +172,7 @@
       <div class="modal-header">
         <div>
           <span class="eyebrow">SET A NEW TARGET</span>
-          <h2>Create running goal</h2>
+          <h2>{{ editingGoalId() !== null ? 'Edit running goal' : 'Create running goal' }}</h2>
           <p>Define your next distance milestone.</p>
         </div>
 
@@ -242,11 +258,16 @@
           </button>
 
           <button
-            type="submit"
-            class="submit-goal-btn"
-            [disabled]="isSubmitting()">
-            {{ isSubmitting() ? 'Creating...' : 'Create goal' }}
-          </button>
+  type="submit"
+  class="submit-goal-btn"
+  [disabled]="isSubmitting()">
+
+  {{ isSubmitting()
+    ? 'Saving...'
+    : editingGoalId() !== null
+      ? 'Save changes'
+      : 'Create goal' }}
+</button>
         </div>
 
       </form>

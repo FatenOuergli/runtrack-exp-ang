@@ -1,0 +1,209 @@
+<div class="coach-page">
+
+  <header class="page-header">
+    <div>
+      <p class="eyebrow">INTELLIGENT RUNNING ANALYSIS</p>
+      <h1>AI Coach</h1>
+      <p class="page-description">
+        Understand your running patterns with insights based on your actual training data.
+      </p>
+    </div>
+
+    <button
+      class="generate-button"
+      type="button"
+      (click)="generateReport()"
+      [disabled]="isGenerating()"
+    >
+      @if (isGenerating()) {
+        <span class="spinner"></span>
+        Analyzing your data...
+      } @else {
+        <span>✦</span>
+        {{ reportData() ? 'Regenerate report' : 'Generate my report' }}
+      }
+    </button>
+  </header>
+
+  <section class="coach-intro">
+    <div class="intro-icon">✦</div>
+    <div>
+      <h2>Your running data. Clearer insights.</h2>
+      <p>
+        RunTrack's AI Coach reviews your training overview, consistency,
+        workout distribution and available comparisons to identify patterns.
+      </p>
+    </div>
+  </section>
+
+  @if (errorMessage()) {
+    <div class="error-message">
+      <span>!</span>
+      <p>{{ errorMessage() }}</p>
+    </div>
+  }
+
+  @if (isGenerating()) {
+    <section class="generating-state">
+      <div class="generating-animation">
+        <span></span>
+        <span></span>
+        <span></span>
+      </div>
+      <h2>Analyzing your running journey</h2>
+      <p>
+        Your training statistics are being reviewed.
+        This may take a little while.
+      </p>
+    </section>
+  }
+
+  @if (!reportData() && !isGenerating()) {
+    <section class="empty-state">
+      <div class="empty-icon">✦</div>
+      <h2>Your first AI Coach report is waiting</h2>
+      <p>
+        Generate a report to discover insights about your performance,
+        consistency and recent progress.
+      </p>
+      <button
+        class="generate-button empty-generate-button"
+        type="button"
+        (click)="generateReport()"
+      >
+        Generate my first report
+      </button>
+    </section>
+  }
+
+  @if (reportData(); as data) {
+    <div class="report-content">
+
+      <section class="report-heading">
+        <div>
+          <p class="eyebrow">YOUR PERSONALIZED REPORT</p>
+          <h2>{{ data.report.title }}</h2>
+          <p class="report-meta">
+            Generated {{ data.generated_at | date:'medium' }}
+            <span class="meta-dot">•</span>
+            {{ data.reporting_period.type === 'current_month_to_date'
+                ? 'Current month to date'
+                : data.reporting_period.type }}
+          </p>
+        </div>
+
+        <div class="report-status">
+          <span class="status-dot"></span>
+          AI analysis
+        </div>
+      </section>
+
+      <section class="report-section summary-section">
+        <div class="section-title">
+          <span class="section-icon">◈</span>
+          <h3>Overall assessment</h3>
+        </div>
+        <p class="summary-text">{{ data.report.summary }}</p>
+      </section>
+
+      <div class="insights-grid">
+
+        <section class="report-section">
+          <div class="section-title">
+            <span class="section-icon">↗</span>
+            <h3>Performance insights</h3>
+          </div>
+
+          @if (data.report.performance_insights.length > 0) {
+            <ul class="insight-list">
+              @for (insight of data.report.performance_insights; track $index) {
+                <li>
+                  <span class="list-marker"></span>
+                  {{ insight }}
+                </li>
+              }
+            </ul>
+          } @else {
+            <p class="no-insights">No specific performance insights available.</p>
+          }
+        </section>
+
+        <section class="report-section">
+          <div class="section-title">
+            <span class="section-icon">◷</span>
+            <h3>Consistency insights</h3>
+          </div>
+
+          @if (data.report.consistency_insights.length > 0) {
+            <ul class="insight-list">
+              @for (insight of data.report.consistency_insights; track $index) {
+                <li>
+                  <span class="list-marker"></span>
+                  {{ insight }}
+                </li>
+              }
+            </ul>
+          } @else {
+            <p class="no-insights">No specific consistency insights available.</p>
+          }
+        </section>
+
+        <section class="report-section">
+          <div class="section-title">
+            <span class="section-icon">◎</span>
+            <h3>Areas to watch</h3>
+          </div>
+
+          @if (data.report.areas_to_watch.length > 0) {
+            <ul class="insight-list">
+              @for (item of data.report.areas_to_watch; track $index) {
+                <li>
+                  <span class="list-marker"></span>
+                  {{ item }}
+                </li>
+              }
+            </ul>
+          } @else {
+            <p class="no-insights">No specific areas to watch were identified.</p>
+          }
+        </section>
+
+        <section class="report-section">
+          <div class="section-title">
+            <span class="section-icon">⇄</span>
+            <h3>Period comparison</h3>
+          </div>
+
+          <p class="comparison-text">
+            {{ data.report.comparison_summary }}
+          </p>
+        </section>
+
+      </div>
+
+      <section class="report-section limitations-section">
+        <div class="section-title">
+          <span class="section-icon">ⓘ</span>
+          <h3>Data limitations</h3>
+        </div>
+
+        @if (data.report.data_limitations.length > 0) {
+          <ul class="limitation-list">
+            @for (limitation of data.report.data_limitations; track $index) {
+              <li>{{ limitation }}</li>
+            }
+          </ul>
+        } @else {
+          <p class="no-insights">No additional data limitations reported.</p>
+        }
+      </section>
+
+      <p class="report-disclaimer">
+        This report interprets your recorded running data. It is not medical
+        advice or a prescribed training plan.
+      </p>
+
+    </div>
+  }
+
+</div>

@@ -19,6 +19,14 @@ export const routes: Routes = [
             .then(m => m.Analytics)},
       {path: 'sessions',  component: Sessions},
         { path: 'goals', component: Goals  },
+        { path: 'achievements',loadComponent: () =>import('./features/achievements/achievements')
+      .then(m => m.Achievements)},
+      {
+  path: 'coach',
+  loadComponent: () =>
+    import('./features/coach/coach')
+      .then(m => m.Coach)
+},
 
       {path: '',redirectTo: 'dashboard',pathMatch: 'full'}]},
   { path: '**',redirectTo: 'dashboard'},

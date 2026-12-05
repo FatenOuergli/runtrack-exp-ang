@@ -28,6 +28,8 @@ export class Goals implements OnInit {
   readonly showGoalModal = signal(false);
   readonly isSubmitting = signal(false);
   readonly formError = signal('');
+  readonly editingGoalId = signal<number | null>(null);
+readonly isDeleting = signal<number | null>(null);
 
   readonly today = new Date().toISOString().slice(0, 10);
 
@@ -67,16 +69,19 @@ export class Goals implements OnInit {
   }
 
   openCreateModal(): void {
-    this.formError.set('');
-    this.goalForm.reset({
-      title: '',
-      target_distance_km: 100,
-      period_type: 'monthly',
-      start_date: this.today,
-      end_date: ''
-    });
-    this.showGoalModal.set(true);
-  }
+  this.editingGoalId.set(null);
+  this.formError.set('');
+
+  this.goalForm.reset({
+    title: '',
+    target_distance_km: 100,
+    period_type: 'monthly',
+    start_date: this.today,
+    end_date: ''
+  });
+
+  this.showGoalModal.set(true);
+}
 
   closeCreateModal(): void {
     if (this.isSubmitting()) return;
@@ -110,20 +115,39 @@ export class Goals implements OnInit {
 
     this.isSubmitting.set(true);
 
-    this.goalService.createGoal(goalData).subscribe({
-      next: (response) => {
-        this.goals.update(current => [...current, response.data]);
-        this.isSubmitting.set(false);
-        this.showGoalModal.set(false);
-      },
-      error: (error) => {
-        console.error('Create goal error:', error);
-        this.formError.set(
-          error.error?.message || 'Failed to create goal. Please try again.'
-        );
-        this.isSubmitting.set(false);
-      }
-    });
+const goalId = this.editingGoalId();
+
+const request = goalId !== null
+  ? this.goalService.updateGoal(goalId, goalData)
+  : this.goalService.createGoal(goalData);
+
+request.subscribe({
+  next: (response) => {
+    if (goalId !== null) {
+      this.goals.update(current =>
+        current.map(goal =>
+          goal.id === goalId ? response.data : goal
+        )
+      );
+    } else {
+      this.goals.update(current => [...current, response.data]);
+    }
+
+    this.isSubmitting.set(false);
+    this.showGoalModal.set(false);
+    this.editingGoalId.set(null);
+  },
+  error: (error) => {
+    console.error('Save goal error:', error);
+
+    this.formError.set(
+      error.error?.message || 'Failed to save goal. Please try again.'
+    );
+
+    this.isSubmitting.set(false);
+  }
+});
+
   }
 
   getPeriodLabel(period: string): string {
@@ -151,4 +175,49 @@ export class Goals implements OnInit {
       default: return 'active';
     }
   }
+
+openEditModal(goal: Goal): void {
+  this.formError.set('');
+  this.editingGoalId.set(goal.id);
+
+  this.goalForm.reset({
+    title: goal.title,
+    target_distance_km: goal.target_distance_km,
+    period_type: goal.period_type,
+    start_date: goal.start_date.slice(0, 10),
+    end_date: goal.end_date.slice(0, 10)
+  });
+
+  this.showGoalModal.set(true);
+}
+
+deleteGoal(goal: Goal): void {
+  const confirmed = confirm(
+    `Are you sure you want to delete "${goal.title}"? This action cannot be undone.`
+  );
+
+  if (!confirmed) return;
+
+  this.isDeleting.set(goal.id);
+
+  this.goalService.deleteGoal(goal.id).subscribe({
+    next: () => {
+      this.goals.update(current =>
+        current.filter(item => item.id !== goal.id)
+      );
+
+      this.isDeleting.set(null);
+    },
+    error: (error) => {
+      console.error('Delete goal error:', error);
+
+      this.errorMessage.set(
+        error.error?.message || 'Failed to delete this goal.'
+      );
+
+      this.isDeleting.set(null);
+    }
+  });
+}
+
 }
