@@ -8,9 +8,9 @@
       <p>Set targets, track your progress, and keep moving forward.</p>
     </div>
 
-    <button class="create-goal-btn" disabled title="Coming in the next step">
-      <span>+</span> Create goal
-    </button>
+    <button class="create-goal-btn" (click)="openCreateModal()">
+  <span>+</span> Create goal
+</button>
   </header>
 
   <div class="goals-summary">
@@ -60,9 +60,9 @@
         Every great running journey starts with a target.
         Create your first goal and start tracking your progress.
       </p>
-      <button class="create-goal-btn" disabled>
-        + Create your first goal
-      </button>
+      <button class="create-goal-btn" (click)="openCreateModal()">
+  <span>+</span> Create your first goal
+</button>
     </div>
   }
 
@@ -148,3 +148,108 @@
   }
 
 </div>
+
+@if (showGoalModal()) {
+  <div class="modal-overlay" (click)="closeCreateModal()">
+    <div class="goal-modal" (click)="$event.stopPropagation()">
+
+      <div class="modal-header">
+        <div>
+          <span class="eyebrow">SET A NEW TARGET</span>
+          <h2>Create running goal</h2>
+          <p>Define your next distance milestone.</p>
+        </div>
+
+        <button
+          type="button"
+          class="close-modal"
+          (click)="closeCreateModal()"
+          [disabled]="isSubmitting()">
+          ×
+        </button>
+      </div>
+
+      <form [formGroup]="goalForm" (ngSubmit)="submitGoal()">
+
+        <div class="form-group">
+          <label for="goal-title">Goal title</label>
+          <input
+            id="goal-title"
+            type="text"
+            formControlName="title"
+            placeholder="e.g. December Running Challenge">
+
+          @if (goalForm.controls.title.touched &&
+               goalForm.controls.title.invalid) {
+            <small class="field-error">A title is required (maximum 150 characters).</small>
+          }
+        </div>
+
+        <div class="form-group">
+          <label for="target-distance">Target distance (km)</label>
+          <input
+            id="target-distance"
+            type="number"
+            min="0.01"
+            max="9999.99"
+            step="0.01"
+            formControlName="target_distance_km">
+
+          @if (goalForm.controls.target_distance_km.touched &&
+               goalForm.controls.target_distance_km.invalid) {
+            <small class="field-error">Enter a distance between 0.01 and 9999.99 km.</small>
+          }
+        </div>
+
+        <div class="form-group">
+          <label for="goal-period">Goal period</label>
+          <select id="goal-period" formControlName="period_type">
+            <option value="monthly">Monthly</option>
+            <option value="yearly">Yearly</option>
+            <option value="custom">Custom</option>
+          </select>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="start-date">Start date</label>
+            <input
+              id="start-date"
+              type="date"
+              formControlName="start_date">
+          </div>
+
+          <div class="form-group">
+            <label for="end-date">End date</label>
+            <input
+              id="end-date"
+              type="date"
+              formControlName="end_date">
+          </div>
+        </div>
+
+        @if (formError()) {
+          <p class="form-error">{{ formError() }}</p>
+        }
+
+        <div class="modal-actions">
+          <button
+            type="button"
+            class="cancel-btn"
+            (click)="closeCreateModal()"
+            [disabled]="isSubmitting()">
+            Cancel
+          </button>
+
+          <button
+            type="submit"
+            class="submit-goal-btn"
+            [disabled]="isSubmitting()">
+            {{ isSubmitting() ? 'Creating...' : 'Create goal' }}
+          </button>
+        </div>
+
+      </form>
+    </div>
+  </div>
+}

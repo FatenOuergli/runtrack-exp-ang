@@ -329,3 +329,156 @@
     flex-direction: column;
   }
 }
+
+/* Create Goal Modal */
+
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: rgba(0, 0, 0, 0.72);
+  backdrop-filter: blur(5px);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+}
+
+.goal-modal {
+  width: 100%;
+  max-width: 560px;
+  max-height: 90vh;
+  overflow-y: auto;
+  background: #19231c;
+  border: 1px solid #354438;
+  border-radius: 16px;
+  padding: 28px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  gap: 15px;
+  margin-bottom: 25px;
+}
+
+.modal-header h2 {
+  margin: 8px 0;
+  font-size: 23px;
+}
+
+.modal-header p {
+  color: #8d9b90;
+  font-size: 13px;
+  margin: 0;
+}
+
+.close-modal {
+  width: 34px;
+  height: 34px;
+  border: none;
+  border-radius: 8px;
+  background: #29352c;
+  color: #dce8dd;
+  font-size: 23px;
+  cursor: pointer;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 18px;
+  flex: 1;
+  min-width: 0;
+}
+
+.form-group label {
+  font-size: 13px;
+  color: #c5d0c7;
+  font-weight: 600;
+}
+
+.form-group input,
+.form-group select {
+  width: 100%;
+  box-sizing: border-box;
+  background: #111a14;
+  color: #edf3ed;
+  border: 1px solid #354438;
+  border-radius: 8px;
+  padding: 12px;
+  font-size: 14px;
+  outline: none;
+}
+
+.form-group input:focus,
+.form-group select:focus {
+  border-color: #a6d96a;
+}
+
+.form-group input[type="date"] {
+  color-scheme: dark;
+}
+
+.form-row {
+  display: flex;
+  gap: 14px;
+}
+
+.field-error,
+.form-error {
+  color: #f09a91;
+  font-size: 12px;
+}
+
+.form-error {
+  background: #402b2a;
+  padding: 10px;
+  border-radius: 7px;
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 25px;
+}
+
+.cancel-btn,
+.submit-goal-btn {
+  border: none;
+  border-radius: 8px;
+  padding: 12px 18px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.cancel-btn {
+  background: #29352c;
+  color: #dce8dd;
+}
+
+.submit-goal-btn {
+  background: #a6d96a;
+  color: #172116;
+}
+
+.submit-goal-btn:disabled,
+.cancel-btn:disabled,
+.close-modal:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+@media (max-width: 500px) {
+  .goal-modal {
+    padding: 20px;
+  }
+
+  .form-row {
+    flex-direction: column;
+    gap: 0;
+  }
+}
